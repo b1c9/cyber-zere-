@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>درع البداية | تعلّم الأمن السيبراني من الصفر المطلق</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #131b2e;
+      --bg-card-hover: #1a243d;
+      --bg-surface: #0f1626;
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.25);
+      --accent: #22c55e;
+      --accent-glow: rgba(34, 197, 94, 0.2);
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #1e293b;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    .ltr-mono {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Navbar */
+    header {
+      background: rgba(15, 22, 38, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--primary), #0284c7);
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 0 18px var(--primary-glow);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .progress-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .btn {
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #0284c7);
+      color: #04101d;
+      box-shadow: 0 4px 20px var(--primary-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-card);
+      border-color: var(--primary);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      border-radius: 9px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* Views Management */
+    .view {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Landing */
+    .hero {
+      text-align: center;
+      padding: 50px 15px 40px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.12rem;
+      max-width: 650px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+      margin-top: 50px;
+      text-align: right;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 22px;
+      border-radius: var(--radius);
+    }
+
+    .feature-card .icon {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Dashboard */
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .progress-bar-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 20px;
+      border-radius: var(--radius);
+      margin-bottom: 26px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-surface);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .current-step-card {
+      background: linear-gradient(135deg, #16223b 0%, #11192c 100%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: var(--radius);
+      padding: 26px;
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .current-step-info small {
+      color: var(--primary);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .current-step-info h2 {
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    .current-step-info p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .roadmap-title {
+      font-size: 1.25rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modules-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .module-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .module-item.unlocked {
+      cursor: pointer;
+    }
+
+    .module-item.unlocked:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--primary);
+      transform: translateX(-4px);
+    }
+
+    .module-item.completed {
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .module-item.locked {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .module-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .step-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .module-item.completed .step-badge {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .module-item.unlocked:not(.completed) .step-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .status-tag {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag-done { background: rgba(34, 197, 94, 0.15); color: var(--accent); }
+    .tag-open { background: rgba(56, 189, 248, 0.15); color: var(--primary); }
+    .tag-lock { background: rgba(148, 163, 184, 0.12); color: var(--text-muted); }
+
+    /* Lesson View */
+    .lesson-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 30px;
+    }
+
+    .lesson-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lesson-body h2 {
+      font-size: 1.6rem;
+      margin-bottom: 14px;
+      color: var(--primary);
+    }
+
+    .analogy-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-right: 4px solid var(--primary);
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin: 18px 0;
+    }
+
+    .analogy-box strong {
+      color: var(--primary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Interactive Glossary Term */
+    .term {
+      color: var(--primary);
+      border-bottom: 1px dashed var(--primary);
+      cursor: help;
+      font-weight: 700;
+      padding: 0 2px;
+    }
+
+    /* Interactive Simulator / Quiz */
+    .sim-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-top: 28px;
+    }
+
+    .sim-box h3 {
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+      color: var(--warning);
+    }
+
+    .sim-options {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .sim-option {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      border-radius: 12px;
+      text-align: right;
+      color: var(--text-main);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .sim-option:hover {
+      border-color: var(--primary);
+      background: var(--bg-card-hover);
+    }
+
+    .sim-feedback {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      display: none;
+      font-weight: 600;
+    }
+
+    .sim-feedback.success {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid var(--accent);
+      color: #86efac;
+    }
+
+    .sim-feedback.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+    }
+
+    /* Modal for Glossary */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      place-items: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.show {
+      display: grid;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    .modal-card h4 {
+      color: var(--primary);
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .module-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .current-step-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .lesson-box {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="brand" onclick="switchView('landing')">
+      <div class="brand-icon">🛡️</div>
+      <span>درع البداية</span>
+    </div>
+    <div class="nav-actions">
+      <div class="progress-pill">
+        <span class="progress-dot"></span>
+        <span>التقدم: <strong id="nav-progress">0%</strong></span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="switchView('dashboard')">لوحة التعلّم</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. Landing View -->
+    <section id="view-landing" class="view active">
+      <div class="hero">
+        <div class="badge">مصمم لمن يبدأ من الصفر المطلق — بدون تعقيد</div>
+        <h1>افهم الإنترنت والأمن السيبراني<br><span>وكأنك تفتح حاسوبك لأول مرة</span></h1>
+        <p>لا مصطلحات معقدة ولا شاشات مزدحمة. خطوات قصيرة، أمثلة من حياتك اليومية، وتجارب تفاعلية تحميك وتبني أساسك خطوة بخطوة.</p>
+        <div class="hero-buttons">
+          <button class="btn btn-primary" onclick="startJourney()">ابدأ رحلتك الآن ←</button>
+          <button class="btn btn-outline" onclick="switchView('dashboard')">استعرض خريطة الطريق</button>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="icon">🧭</div>
+          <h3>خطوة واحدة بكل مرة</h3>
+          <p>المراحل تفتح بالتسلسل حتى لا تتشتت أو تقفز لمواضيع متقدمة قبل فهم الأساس.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">💡</div>
+          <h3>قاموس فوري داخل النص</h3>
+          <p>أي كلمة تقنية غريبة اضغط عليها فقط ليظهر لك معناها بلغة بسيطة فوراً.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🎯</div>
+          <h3>تدريب عملي آمن</h3>
+          <p>تعلّم كشف الروابط المزيفة وحماية حساباتك عبر مواقف تحاكي الواقع بدون أي خطر.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Dashboard View -->
+    <section id="view-dashboard" class="view">
+      <div class="dash-header">
+        <div>
+          <h2>لوحة التعلّم الخاصة بك</h2>
+          <p style="color: var(--text-muted);">أكمل كل خطوة لفتح المرحلة التالية تلقائياً.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="resetProgress()">إعادة ضبط التقدم</button>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-meta">
+          <span>مستوى الإنجاز الكلي</span>
+          <span id="dash-progress-text">0 من 4 مراحل مكتملة</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="dash-progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="current-step-card">
+        <div class="current-step-info">
+          <small>الخطوة الحالية المقترحة لك</small>
+          <h2 id="current-title">المرحلة 0: ما هو الإنترنت أصلاً؟</h2>
+          <p id="current-desc">تعرّف على معنى الإنترنت، المتصفح، والرابط بطريقة مبسطة جداً.</p>
+        </div>
+        <button class="btn btn-primary" id="continue-btn" onclick="openCurrentLesson()">ابدأ الدرس الآن ←</button>
+      </div>
+
+      <h3 class="roadmap-title">🗺️ خريطة الطريق (المراحل)</h3>
+      <div class="modules-list" id="modules-container"></div>
+    </section>
+
+    <!-- 3. Lesson View -->
+    <section id="view-lesson" class="view">
+      <div class="lesson-box">
+        <div class="lesson-top">
+          <button class="btn btn-outline btn-sm" onclick="switchView('dashboard')">→ العودة للوحة التعلّم</button>
+          <span id="lesson-step-label" style="color: var(--text-muted); font-weight: 700;">المرحلة 0</span>
+        </div>
+
+        <div class="lesson-body" id="lesson-content"></div>
+
+        <div class="sim-box">
+          <h3>⚡ تطبيق عملي سريع (لإكمال المرحلة)</h3>
+          <p id="sim-question" style="margin-top: 6px;"></p>
+          <div class="sim-options" id="sim-options"></div>
+          <div class="sim-feedback" id="sim-feedback"></div>
+          <div style="margin-top: 18px; display: none;" id="next-lesson-wrap">
+            <button class="btn btn-primary" onclick="goNextLesson()">الانتقال للمرحلة التالية ←</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Glossary Modal -->
+  <div class="modal-backdrop" id="glossary-modal" onclick="closeGlossary(event)">
+    <div class="modal-card">
+      <h4 id="glossary-title">مصطلح</h4>
+      <p id="glossary-desc" style="color: var(--text-muted); margin-bottom: 18px;"></p>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('glossary-modal').classList.remove('show')">فهمت!</button>
+    </div>
+  </div>
+
+  <script>
+    const glossaryData = {
+      browser: {
+        title: "المتصفح (Browser)",
+        desc: "هو التطبيق الذي تفتحه للدخول إلى الإنترنت، مثل Google Chrome أو Safari. تخيله كأنه 'سيارتك' التي تتنقل بها بين المواقع."
+      },
+      url: {
+        title: "الرابط (URL)",
+        desc: "هو عنوان الموقع الدقيق على الإنترنت، تماماً مثل عنوان بيتك أو رقم هاتفك. إذا تغيّر حرف واحد فيه، ستذهب إلى مكان مختلف تماماً!"
+      },
+      "2fa": {
+        title: "المصادقة الثنائية (2FA)",
+        desc: "طبقة حماية إضافية فوق كلمة السر؛ حتى لو عرف شخص كلمة سرك، لن يستطيع الدخول بدون رمز مؤقت يصل إلى هاتفك أنت فقط."
+      },
+      phishing: {
+        title: "التصيد الاحتيالي (Phishing)",
+        desc: "خدعة يرسل فيها المهاجم رسالة أو رابطاً يشبه شركة حقيقية (مثل بنك أو تطبيق مشهور) ليجعلك تكتب كلمة سرك بيدك وتسرقها."
+      }
+    };
+
+    const lessons = [
+      {
+        id: 0,
+        title: "المرحلة 0: ما هو الإنترنت والمتصفح والرابط؟",
+        shortDesc: "افهم أساس عمل الإنترنت وكيف تقرأ عنوان أي موقع بدون خوف.",
+        duration: "3 دقائق",
+        html: `
+          <h2>ما هو الإنترنت أصلاً؟</h2>
+          <p>تخيّل أن الإنترنت هو <strong>مدينة عملاقة</strong> مليئة بالمباني (المواقع) والطرق. عندما تفتح هاتفك أو حاسوبك وتكون متصلاً بالإنترنت، فأنت تدخل هذه المدينة.</p>
+          <div class="analogy-box">
+            <strong>💡 تشبيه من حياتنا اليومية:</strong>
+            <span class="term" onclick="showGlossary('browser')">المتصفح (Browser)</span> هو سيارتك التي تتنقل بها، و<span class="term" onclick="showGlossary('url')">الرابط (URL)</span> هو العنوان المكتوب على باب كل مبنى.
+          </div>
+          <p>أهم قاعدة للمبتدئ: <strong>انظر دائماً إلى اسم الموقع الأساسي في الرابط</strong>. مثلاً في الرابط <span class="ltr-mono">https://www.google.com</span> الكلمة الأساسية هي <strong>google.com</strong>.</p>
+        `,
+        question: "أرسل لك شخص غريب رابطاً مكتوباً فيه: <span class='ltr-mono'>http://g00gle-login-free.com</span> وقال إنه موقع جوجل الرسمي. ما الصحيح؟",
+        options: [
+          { text: "أدخل بياناتي فوراً لأن شكل الكلمة يشبه جوجل", correct: false, msg: "انتبه! المهاجم استبدل حرف (o) بصفر (0) وأضاف كلمات إضافية. هذا ليس موقع جوجل الحقيقي." },
+          { text: "أرفض فتحه أو إدخال بياناتي لأن اسم الموقع الأساسي مزيف", correct: true, msg: "ممتاز! لقد اكتشفت الخدعة من قراءة الرابط بشكل صحيح." }
+        ]
+      },
+      {
+        id: 1,
+        title: "المرحلة 1: هويتك الرقمية وقفل حساباتك",
+        shortDesc: "كيف تصنع كلمة سر لا تُكسر بسهولة وتحمي حسابك بقفل مزدوج.",
+        duration: "3 دقائق",
+        html: `
+          <h2>لماذا لا تكفي كلمة سر سهلة؟</h2>
+          <p>حسابك يشبه <strong>خزنة فيها صورك ورسائلك وأموالك</strong>. استخدام كلمة سر مثل <span class="ltr-mono">123456</span> أو تاريخ ميلادك يشبه ترك مفتاح الخزنة فوق الباب!</p>
+          <div class="analogy-box">
+            <strong>🔐 القاعدة الذهبية لكلمة السر:</strong>
+            استخدم <strong>جملة طويلة</strong> يسهل عليك تذكرها ويصعب على البرامج تخمينها، مثل: <span class="ltr-mono">Baghdad_Tea_2026!</span> ولا تكررها في أكثر من موقع.
+          </div>
+          <p>ولتأمين حسابك بنسبة 99%، فعّل دائماً <span class="term" onclick="showGlossary('2fa')">المصادقة الثنائية (2FA)</span> حتى لو انكشفت كلمة سرك.</p>
+        `,
+        question: "أي من الخيارات التالية هو التصرف الأكثر أماناً لحماية حسابك الأساسي؟",
+        options: [
+          { text: "استخدام نفس كلمة السر القوية في كل تطبيقاتي حتى لا أنساها", correct: false, msg: "خطر! إذا تسربت كلمة السر من موقع واحد، سيتمكن المخترق من فتح جميع حساباتك الأخرى." },
+          { text: "كلمة سر طويلة وفريدة لكل حساب مع تفعيل المصادقة الثنائية (2FA)", correct: true, msg: "رائع! هذا هو المعيار الذهبي لحماية الحسابات." }
+        ]
+      },
+      {
+        id: 2,
+        title: "المرحلة 2: كشف الفخاخ والرسائل الخادعة",
+        shortDesc: "كيف يعتمد المخترقون على العجلة والخوف لسرقة الحسابات.",
+        duration: "4 دقائق",
+        html: `
+          <h2>كيف يعمل التصيد الاحتيالي؟</h2>
+          <p>المخترق نادراً ما يكسر الأنظمة بالقوة؛ غالباً ما يستخدم <span class="term" onclick="showGlossary('phishing')">التصيد الاحتيالي (Phishing)</span> ليجعلك تسلّمه المفتاح بنفسك!</p>
+          <div class="analogy-box">
+            <strong>⚠️ علامات الرسالة المفخخة:</strong>
+            1. <strong>الاستعجال أو التهديد:</strong> "سيُغلق حسابك خلال ساعة!"<br>
+            2. <strong>الإغراء المبالغ فيه:</strong> "ربحت هاتفاً مجاناً، اضغط هنا!"<br>
+            3. <strong>طلب الرمز السري:</strong> أي شخص يطلب رمز التحقق الذي وصلك بهاتفك هو محتال 100%.
+          </div>
+        `,
+        question: "وصلتك رسالة على واتساب من رقم يدّعي أنه 'الدعم الفني' ويطلب الرمز المكون من 6 أرقام الذي وصلك للتو عبر SMS لتأكيد حسابك. ماذا تفعل؟",
+        options: [
+          { text: "أتجاهل الرسالة وأحظر الرقم فوراً ولا أشارك الرمز أبداً", correct: true, msg: "أحسنت! ذلك الرمز هو مفتاح نقل حسابك لهاتف المحتال." },
+          { text: "أرسل له الرمز لأن حسابي قد يتعطل", correct: false, msg: "فخ! الدعم الفني الحقيقي لا يطلب رمز التحقق أبداً؛ إرساله يعني سرقة حسابك فوراً." }
+        ]
+      },
+      {
+        id: 3,
+        title: "المرحلة 3: أمان جهازك وشبكتك المنزلية",
+        shortDesc: "لماذا التحديثات مهمة وكيف تحمي شبكة الواي فاي في بيتك.",
+        duration: "3 دقائق",
+        html: `
+          <h2>التحديثات ليست مجرد شكل جديد!</h2>
+          <p>عندما يطلب هاتفك أو تطبيقك <strong>تحديثاً (Update)</strong>، فالشركة غالباً اكتشفت ثغرة أمنية وأغلقتها. تجاهل التحديثات يترك نوافذ مفتوحة للمهاجمين.</p>
+          <div class="analogy-box">
+            <strong>📶 حماية الواي فاي المنزلي:</strong>
+            غيّر كلمة سر الراوتر الافتراضية، ولا تحمّل تطبيقات من روابط عشوائية خارج المتاجر الرسمية.
+          </div>
+        `,
+        question: "لماذا ينصح خبراء الأمن السيبراني بتثبيت تحديثات النظام والتطبيقات باستمرار؟",
+        options: [
+          { text: "لأنها تغيّر ألوان الأيقونات فقط", correct: false, msg: "ليس هذا السبب الأساسي؛ الأهم هو إغلاق الثغرات الأمنية المكتشفة." },
+          { text: "لإغلاق الثغرات الأمنية التي قد يستغلها المهاجمون لاختراق الجهاز", correct: true, msg: "صحيح تماماً! التحديث المستمر هو خط دفاع أساسي لجهازك." }
+        ]
+      }
+    ];
+
+    let completedIds = JSON.parse(localStorage.getItem('cyber_zero_completed') || '[]');
+    let activeLessonId = 0;
+
+    function saveProgress() {
+      localStorage.setItem('cyber_zero_completed', JSON.stringify(completedIds));
+      renderDashboard();
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (viewName === 'dashboard') renderDashboard();
+    }
+
+    function getNextUnlockedId() {
+      for (let i = 0; i < lessons.length; i++) {
+        if (!completedIds.includes(lessons[i].id)) return lessons[i].id;
+      }
+      return lessons[lessons.length - 1].id;
+    }
+
+    function startJourney() {
+      switchView('dashboard');
+    }
+
+    function openCurrentLesson() {
+      openLesson(getNextUnlockedId());
+    }
+
+    function renderDashboard() {
+      const percent = Math.round((completedIds.length / lessons.length) * 100);
+      document.getElementById('nav-progress').textContent = percent + '%';
+      document.getElementById('dash-progress-text').textContent = `${completedIds.length} من ${lessons.length} مراحل مكتملة`;
+      document.getElementById('dash-progress-bar').style.width = percent + '%';
+
+      const currentId = getNextUnlockedId();
+      const currentLesson = lessons.find(l => l.id === currentId);
+      document.getElementById('current-title').textContent = currentLesson.title;
+      document.getElementById('current-desc').textContent = currentLesson.shortDesc;
+      document.getElementById('continue-btn').textContent =
+        completedIds.length === lessons.length ? 'مراجعة آخر مرحلة ←' : 'ابدأ / أكمل الدرس ←';
+
+      const container = document.getElementById('modules-container');
+      container.innerHTML = '';
+
+      lessons.forEach((lesson, index) => {
+        const isCompleted = completedIds.includes(lesson.id);
+        const isUnlocked = index === 0 || completedIds.includes(lessons[index - 1].id);
+
+        const div = document.createElement('div');
+        div.className = `module-item ${isCompleted ? 'completed' : ''} ${isUnlocked ? 'unlocked' : 'locked'}`;
+
+        if (isUnlocked) {
+          div.onclick = () => openLesson(lesson.id);
+        }
+
+        let statusHtml = `<span class="status-tag tag-lock">🔒 مغلق</span>`;
+        if (isCompleted) statusHtml = `<span class="status-tag tag-done">✅ مكتمل</span>`;
+        else if (isUnlocked) statusHtml = `<span class="status-tag tag-open">▶️ متاح الآن</span>`;
+
+        div.innerHTML = `
+          <div class="module-left">
+            <div class="step-badge">${isCompleted ? '✓' : lesson.id}</div>
+            <div>
+              <h4 style="font-size: 1.08rem; margin-bottom: 3px;">${lesson.title}</h4>
+              <p style="color: var(--text-muted); font-size: 0.9rem;">${lesson.shortDesc} • ⏱️ ${lesson.duration}</p>
+            </div>
+          </div>
+          <div>${statusHtml}</div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function openLesson(id) {
+      activeLessonId = id;
+      const lesson = lessons.find(l => l.id === id);
+
+      document.getElementById('lesson-step-label').textContent = `المرحلة ${lesson.id} من ${lessons.length - 1}`;
+      document.getElementById('lesson-content').innerHTML = lesson.html;
+      document.getElementById('sim-question').innerHTML = lesson.question;
+
+      const feedback = document.getElementById('sim-feedback');
+      feedback.className = 'sim-feedback';
+      feedback.textContent = '';
+
+      const nextWrap = document.getElementById('next-lesson-wrap');
+      nextWrap.style.display = completedIds.includes(id) && id < lessons.length - 1 ? 'block' : 'none';
+
+      const optionsBox = document.getElementById('sim-options');
+      optionsBox.innerHTML = '';
+
+      lesson.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'sim-option';
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          if (opt.correct) {
+            feedback.className = 'sim-feedback success';
+            feedback.textContent = '🎉 ' + opt.msg;
+            if (!completedIds.includes(id)) {
+              completedIds.push(id);
+              saveProgress();
+            }
+            if (id < lessons.length - 1) {
+              nextWrap.style.display = 'block';
+            } else {
+              feedback.textContent += ' — لقد أكملت جميع مراحل الأساسيات بنجاح!';
+            }
+          } else {
+            feedback.className = 'sim-feedback error';
+            feedback.textContent = '❌ ' + opt.msg;
+          }
+        };
+        optionsBox.appendChild(btn);
+      });
+
+      switchView('lesson');
+    }
+
+    function goNextLesson() {
+      if (activeLessonId + 1 < lessons.length) {
+        openLesson(activeLessonId + 1);
+      } else {
+        switchView('dashboard');
+      }
+    }
+
+    function showGlossary(key) {
+      const item = glossaryData[key];
+      if (!item) return;
+      document.getElementById('glossary-title').textContent = item.title;
+      document.getElementById('glossary-desc').textContent = item.desc;
+      document.getElementById('glossary-modal').classList.add('show');
+    }
+
+    function closeGlossary(e) {
+      if (e.target.id === 'glossary-modal') {
+        document.getElementById('glossary-modal').classList.remove('show');
+      }
+    }
+
+    function resetProgress() {
+      completedIds = [];
+      saveProgress();
+    }
+
+    renderDashboard();
+  </script>
+</body>
+</html>
